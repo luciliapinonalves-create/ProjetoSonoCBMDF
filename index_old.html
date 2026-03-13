@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0b1220" />
+  <title>Manual Interativo — Sono e Prontidão (CBMDF)</title>
+  <meta name="description" content="Ferramenta rápida para orientar sono, power nap, treino adaptado, respiração e cafeína." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <a class="skip" href="#main">Pular para o conteúdo</a>
+
+  <header class="topbar">
+    <button class="iconBtn" id="btnMenu" aria-label="Abrir menu" aria-controls="drawer" aria-expanded="false">
+      <span class="icon">☰</span>
+    </button>
+
+    <div class="brand" aria-label="Título do manual">
+      <div class="logo" aria-hidden="true">Zz</div>
+      <div class="brandText">
+        <div class="title">Manual Interativo</div>
+        <div class="subtitle">Sono e Prontidão Operacional</div>
+      </div>
+    </div>
+
+    <div class="topActions">
+      <button class="btn danger ghost" id="btnReset">Limpar</button>
+    </div>
+  </header>
+
+  <div class="overlay" id="overlay" hidden></div>
+
+  <div class="layout">
+    <aside class="sidebar" id="drawer" aria-label="Navegação">
+      <div class="sideHead">
+        <div class="sideTitle">Menu</div>
+        <button class="iconBtn" id="btnClose" aria-label="Fechar menu">
+          <span class="icon">✕</span>
+        </button>
+      </div>
+
+      <nav class="nav">
+        <button class="navItem active" data-view="home">Início</button>
+        <button class="navItem" data-view="sleep">Higiene do sono</button>
+        <button class="navItem" data-view="nap">Power Nap</button>
+        <button class="navItem" data-view="train">Treino adaptado</button>
+        <button class="navItem" data-view="breath">Respiração</button>
+        <button class="navItem" data-view="caffeine">Cafeína</button>
+        <button class="navItem" data-view="glossary">Legendas</button>
+      </nav>
+
+      <div class="sideCard">
+        <div class="sideCardTitle">Hoje</div>
+        <div class="kv">
+          <div class="k">Risco</div>
+          <div class="v" id="sideRisk">—</div>
+        </div>
+        <div class="kv">
+          <div class="k">Conduta</div>
+          <div class="v" id="sideNext">—</div>
+        </div>
+        <div class="muted small">
+          As marcações ficam salvas neste dispositivo.
+        </div>
+      </div>
+    </aside>
+
+    <main id="main" class="main" tabindex="-1">
+
+      <!-- HOME -->
+      <section class="view active" data-view="home">
+        <div class="hero">
+          <div>
+            <h1>Sono e Prontidão</h1>
+            <p class="lead">
+              Preencha a entrada rápida e receba um plano simples para hoje:
+              o que ajustar no sono, se vale Power Nap e como treinar com segurança.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid two">
+          <div class="card">
+            <h2>Entrada rápida</h2>
+
+            <div class="formGrid">
+              <label>
+                <span>Horas de sono (últimas 24h)</span>
+                <input id="qHours" type="number" min="0" max="16" step="0.25" inputmode="decimal" placeholder="ex: 6.5" />
+              </label>
+
+              <label>
+                <span>Despertares</span>
+                <input id="qAwakenings" type="number" min="0" max="20" step="1" inputmode="numeric" value="0" />
+              </label>
+
+              <label>
+                <span>Demanda do serviço</span>
+                <select id="qDemand">
+                  <option value="baixa">Baixa</option>
+                  <option value="media" selected>Média</option>
+                  <option value="alta">Alta</option>
+                </select>
+              </label>
+
+              <label>
+                <span>Estresse</span>
+                <select id="qStress">
+                  <option value="baixo">Baixo</option>
+                  <option value="medio" selected>Médio</option>
+                  <option value="alto">Alto</option>
+                </select>
+              </label>
+
+              <label class="row">
+                <input id="qCafLate" type="checkbox" />
+                <span>Teve cafeína nas 8h antes de dormir</span>
+              </label>
+
+              <label class="row">
+                <input id="qPain" type="checkbox" />
+                <span>Dor muscular/articular relevante hoje</span>
+              </label>
+            </div>
+
+            <div class="actions">
+              <button class="btn" id="btnCalcNow">Gerar plano</button>
+              <button class="btn ghost" id="btnGoSleep">Higiene do sono</button>
+              <button class="btn ghost" id="btnGoNap">Power Nap</button>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="result">
+              <div class="riskBadge" id="riskBadge">—</div>
+              <div>
+                <div class="big" id="riskTitle">Preencha e gere</div>
+                <div class="muted" id="riskExplain">—</div>
+              </div>
+            </div>
+
+            <div class="plan" id="planBox">
+              <h3>Plano para hoje</h3>
+              <ol id="planList" class="planList"></ol>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Pontos que mais impactam</h2>
+            <p class="lead">
+              Se você só conseguir ajustar poucas coisas, priorize estas:
+            </p>
+
+            <ul class="bullets">
+              <li><strong>Temperatura:</strong> quando possível, busque <strong>18–20°C</strong>.</li>
+              <li><strong>Luz:</strong> à noite, prefira <strong>luz quente (amarela)</strong>. Eu <strong>sugiro</strong> trocar lâmpadas branco-frio por quente.</li>
+              <li><strong>Ruído:</strong> reduza o que for possível dentro da rotina do quartel. Tampões não são aplicáveis.</li>
+              <li><strong>Telas:</strong> ideal <strong>30–60 min</strong> sem telas antes de dormir. Se não der, diminua brilho e evite conteúdo estimulante.</li>
+              <li><strong>Cafeína:</strong> use cedo e defina um <strong>corte fixo</strong> para parar (aba Cafeína).</li>
+            </ul>
+
+            <div class="divider"></div>
+
+            <div class="inlineCards">
+              <div class="miniCard">
+                <div class="miniTitle">Power Nap</div>
+                <div class="miniBody" id="miniNap">—</div>
+              </div>
+              <div class="miniCard">
+                <div class="miniTitle">Treino</div>
+                <div class="miniBody" id="miniTrain">—</div>
+              </div>
+              <div class="miniCard">
+                <div class="miniTitle">Cafeína</div>
+                <div class="miniBody" id="miniCaf">—</div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- SLEEP -->
+      <section class="view" data-view="sleep">
+        <h1>Higiene do sono</h1>
+        <p class="lead">
+          O objetivo é melhorar a qualidade do sono com ações simples e viáveis no serviço.
+        </p>
+
+        <div class="grid two">
+          <div class="card">
+            <h2>Ambiente</h2>
+            <div class="cards">
+              <div class="miniCard">
+                <div class="miniTitle">🌡️ Ambiente fresco</div>
+                <div class="miniBody">Quando possível, mantenha <strong>18–20°C</strong>. Se não der, ventile e ajuste roupa de cama.</div>
+              </div>
+              <div class="miniCard">
+                <div class="miniTitle">💡 Luz</div>
+                <div class="miniBody">À noite, use <strong>luz quente (amarela)</strong>. Eu <strong>sugiro</strong> trocar lâmpadas branco-frio por quente.</div>
+              </div>
+              <div class="miniCard">
+                <div class="miniTitle">🔇 Ruído</div>
+                <div class="miniBody">Reduza o que for possível. Tampões não são aplicáveis no quartel.</div>
+              </div>
+              <div class="miniCard">
+                <div class="miniTitle">📵 Telas</div>
+                <div class="miniBody">Tente ficar <strong>30–60 min</strong> sem telas. Se não der, reduza brilho e evite conteúdo estimulante.</div>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+            <h2>Checklist</h2>
+            <div class="checks" id="sleepChecklist"></div>
+            <div class="muted small">Marque o que você conseguiu fazer hoje.</div>
+          </div>
+
+          <div class="card">
+            <h2>Alimentação</h2>
+            <div class="callout">
+              <strong>Refeição pesada</strong> costuma ser: pizza, hambúrguer, fast-food, frituras, muita gordura e porção grande.
+              Isso pode piorar o conforto e atrapalhar o sono.
+            </div>
+
+            <ul class="bullets">
+              <li>Evite refeição pesada nas <strong>2–3 horas</strong> antes de dormir.</li>
+              <li>Se precisar comer, escolha algo leve.</li>
+              <li>Para alguns, jantar com <strong>carbo moderado + proteína leve</strong> ajuda a dormir melhor (evitar excesso de gordura).</li>
+            </ul>
+
+            <div class="divider"></div>
+            <h2>Rotina curta antes de dormir</h2>
+            <ol class="bullets">
+              <li>Diminuir luz e estímulos.</li>
+              <li>Deixar o celular longe do rosto.</li>
+              <li>Fazer 2–4 min de respiração.</li>
+              <li>Aproveitar a janela real de descanso quando houver.</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- NAP -->
+      <section class="view" data-view="nap">
+        <h1>Power Nap</h1>
+        <p class="lead">
+          Cochilo curto planejado para melhorar atenção e reduzir a sensação de cansaço ao acordar.
+        </p>
+
+        <div class="grid two">
+          <div class="card">
+            <h2>Configurar</h2>
+
+            <div class="napPresets">
+              <button class="presetBtn active" data-min="15">15 min</button>
+              <button class="presetBtn" data-min="20">20 min</button>
+              <button class="presetBtn" data-min="25">25 min</button>
+            </div>
+
+            <div class="formGrid" style="margin-top:12px">
+              <label>
+                <span>Tempo para adormecer (min)</span>
+                <select id="napLatency">
+                  <option value="3">3</option>
+                  <option value="5" selected>5</option>
+                  <option value="8">8</option>
+                  <option value="10">10</option>
+                </select>
+              </label>
+
+              <label>
+                <span>Som</span>
+                <select id="napSound">
+                  <option value="on" selected>Ligado</option>
+                  <option value="off">Desligado</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="napUI">
+              <div class="ring" aria-hidden="true">
+                <div class="ringInner">
+                  <div class="timeLg" id="napTime">00:00</div>
+                  <div class="muted small" id="napPhase">Pronto</div>
+                </div>
+              </div>
+
+              <div class="actions">
+                <button class="btn" id="napStart">Iniciar</button>
+                <button class="btn ghost" id="napPause">Pausar</button>
+                <button class="btn danger ghost" id="napStop">Parar</button>
+              </div>
+            </div>
+
+            <div class="callout" id="napTip">
+              Ao terminar: água + caminhar 1–2 min + luz mais forte se possível.
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Quando usar</h2>
+            <ul class="bullets">
+              <li>Antes de uma janela de alta demanda.</li>
+              <li>Após ocorrência noturna, se houver oportunidade segura.</li>
+              <li>Se você costuma “pesar” ao acordar, prefira 15–20 min.</li>
+            </ul>
+
+            <div class="divider"></div>
+            <h2>Após o Power Nap</h2>
+            <ul class="bullets">
+              <li>Levantar e beber água.</li>
+              <li>Andar 1–2 min (mobilidade leve).</li>
+              <li>Voltar ao serviço com calma por 2–3 min.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- TRAIN -->
+      <section class="view" data-view="train">
+        <h1>Treino adaptado</h1>
+        <p class="lead">
+          Ajuste o treino ao sono do dia para manter desempenho e reduzir risco de erro técnico e lesão.
+        </p>
+
+        <div class="grid two">
+          <div class="card">
+            <h2>Gerar treino</h2>
+            <div class="formGrid">
+              <label>
+                <span>Faixa de sono</span>
+                <select id="trainBand">
+                  <option value="green">≥ 7h</option>
+                  <option value="yellow">5h a 6h59</option>
+                  <option value="red">&lt; 5h</option>
+                </select>
+              </label>
+
+              <label>
+                <span>Objetivo</span>
+                <select id="trainGoal">
+                  <option value="forca">Força</option>
+                  <option value="cond" selected>Condicionamento</option>
+                  <option value="tecnica">Técnica</option>
+                </select>
+              </label>
+
+              <label>
+                <span>Tempo (min)</span>
+                <select id="trainTime">
+                  <option>20</option>
+                  <option selected>30</option>
+                  <option>40</option>
+                  <option>60</option>
+                </select>
+              </label>
+
+              <label>
+                <span>Equipamento</span>
+                <select id="trainEquip">
+                  <option value="corpo">Peso do corpo</option>
+                  <option value="livre">Peso livre</option>
+                  <option value="academia">Academia</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="actions">
+              <button class="btn" id="btnGenTraining">Gerar</button>
+              <button class="btn ghost" id="btnToggleExplain">Ver explicação dos exercícios</button>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="callout">
+              <strong>Intensidade (RPE):</strong>
+              4–6 leve • 6–7 moderado • 8–9 alto.
+              Se dormiu pouco, evite esforço alto.
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Treino do dia</h2>
+            <pre id="trainingOut" class="monoBox">Clique em Gerar.</pre>
+
+            <div class="divider"></div>
+
+            <div id="exerciseHelp" class="hidden">
+              <h3>Explicação rápida dos exercícios</h3>
+              <div class="muted small">Descrição simples para execução segura.</div>
+              <div id="exerciseHelpList" class="helpList"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BREATH -->
+      <section class="view" data-view="breath">
+        <h1>Respiração</h1>
+        <p class="lead">Escolha um protocolo e siga o tempo. Se der tontura, pare e respire normalmente.</p>
+
+        <div class="grid two">
+          <div class="card">
+            <h2>Configurar</h2>
+            <div class="formGrid">
+              <label>
+                <span>Protocolo</span>
+                <select id="breathMode">
+                  <option value="sigh" selected>Suspiro fisiológico — 2 min</option>
+                  <option value="box">Respiração quadrada — 3 min</option>
+                  <option value="478">4-7-8 — 4 min</option>
+                  <option value="pmr">Relaxamento progressivo — 6 min</option>
+                </select>
+              </label>
+
+              <label>
+                <span>Som</span>
+                <select id="soundOn">
+                  <option value="on" selected>Ligado</option>
+                  <option value="off">Desligado</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="timer">
+              <div class="time" id="breathTime">00:00</div>
+              <div class="actions">
+                <button class="btn" id="breathStart">Iniciar</button>
+                <button class="btn ghost" id="breathPause">Pausar</button>
+                <button class="btn danger ghost" id="breathStop">Parar</button>
+              </div>
+              <div class="muted small" id="breathCue">—</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Como fazer</h2>
+            <ul class="bullets" id="breathGuide"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- CAFFEINE -->
+      <section class="view" data-view="caffeine">
+        <h1>Cafeína</h1>
+        <p class="lead">Use cedo e com regra simples. Cafeína mascara fadiga e pode atrapalhar o sono.</p>
+
+        <div class="grid two">
+          <div class="card">
+            <h2>Corte fixo</h2>
+            <div class="callout">
+              <strong>Corte fixo</strong> é um horário padrão para parar cafeína (ex.: 14:00).<br/>
+              Isso evita “tomar tarde sem perceber” e melhora a chance de dormir bem.
+            </div>
+
+            <div class="formGrid">
+              <label>
+                <span>Horário de corte fixo</span>
+                <input id="fixedCut" type="time" placeholder="ex: 14:00" />
+              </label>
+
+              <label>
+                <span>Ou: horário que pretende dormir</span>
+                <input id="bedTime" type="time" />
+              </label>
+
+              <label>
+                <span>Janela sem cafeína</span>
+                <select id="cutHours">
+                  <option value="8" selected>8 horas</option>
+                  <option value="6">6 horas</option>
+                </select>
+              </label>
+
+              <label>
+                <span>Dose por tomada (mg)</span>
+                <select id="doseMg">
+                  <option value="50">50</option>
+                  <option value="100" selected>100</option>
+                  <option value="150">150</option>
+                  <option value="200">200</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="actions">
+              <button class="btn" id="btnCalcCut">Calcular</button>
+              <button class="btn ghost" id="btnLogDose">Registrar dose</button>
+              <button class="btn danger ghost" id="btnClearCafLog">Zerar dia</button>
+            </div>
+
+            <pre class="monoBox" id="cutOut">—</pre>
+          </div>
+
+          <div class="card">
+            <h2>Limites</h2>
+            <div class="range">
+              <div class="rangeRow">
+                <span class="pill green">Até 400 mg/dia</span>
+                <span>Referência geral para adultos.</span>
+              </div>
+              <div class="rangeRow">
+                <span class="pill yellow">Até 600 mg/24h</span>
+                <span>Somente em necessidade operacional.</span>
+              </div>
+              <div class="rangeRow">
+                <span class="pill red">Até 800 mg/24h</span>
+                <span>Cenário extremo e com orientação institucional/saúde.</span>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+            <div class="monoBox" id="cafDayOut">Consumo do dia: 0 mg</div>
+
+            <div class="divider"></div>
+            <div class="callout">
+              <strong>Dependência:</strong> uso diário alto aumenta tolerância e pode causar abstinência ao reduzir.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- GLOSSARY -->
+      <section class="view" data-view="glossary">
+        <h1>Legendas</h1>
+        <p class="lead">Siglas e termos usados no manual.</p>
+
+        <div class="grid two">
+          <div class="card">
+            <h2>Português</h2>
+            <ul class="bullets">
+              <li><strong>RPE</strong>: Percepção Subjetiva de Esforço (0–10).</li>
+              <li><strong>mg</strong>: miligrama.</li>
+              <li><strong>°C</strong>: graus Celsius.</li>
+              <li><strong>Power Nap</strong>: cochilo curto planejado (15–25 min).</li>
+              <li><strong>Fragmentação do sono</strong>: sono “picado”, com vários despertares.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <h2>Como ler o RPE</h2>
+            <div class="callout">
+              <strong>RPE 4–6:</strong> leve (dá para conversar).<br/>
+              <strong>RPE 6–7:</strong> moderado (cansa, mas controlado).<br/>
+              <strong>RPE 8–9:</strong> alto (muito difícil, perto da falha).
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
